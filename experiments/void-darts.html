@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171a2a">
+<title>Дартс у порожнечу</title>
+<style>
+:root{color-scheme:dark;--ink:#eee9dc;--muted:#a9a8b5;--gold:#d8bd83;--line:#ffffff25}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 35%,#34344a 0,#202338 48%,#121625 100%);color:var(--ink);font-family:Georgia,serif;display:flex;justify-content:center}
+main{width:min(760px,94vw);padding:clamp(28px,7vh,64px) 0 36px;text-align:center}
+h1{font-size:clamp(2rem,7vw,3.5rem);font-weight:normal;margin:0 0 .45rem}
+.intro{color:var(--muted);font-style:italic;margin:0 0 25px}
+#void{height:min(53svh,440px);min-height:280px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:48% 48% 42% 42% / 10% 10% 8% 8%;background:radial-gradient(ellipse at center,#252a40aa,transparent 68%);touch-action:pan-y;cursor:crosshair}
+#void:before,#void:after{content:"";position:absolute;inset:12%;border:1px solid #d8bd8312;border-radius:50%;pointer-events:none}
+#void:after{inset:28%;border-color:#d8bd830d}
+.hint{position:absolute;inset:0;display:grid;place-items:center;color:#a8a9b8a8;font-style:italic;pointer-events:none;padding:20px}
+.dart{position:absolute;width:3px;height:40px;background:linear-gradient(#eee0b5,#a77950);border-radius:3px;transform-origin:50% 85%;filter:drop-shadow(0 0 7px #e9d5a477);animation:land .24s ease-out both;pointer-events:none}
+.dart:before{content:"";position:absolute;top:-6px;left:-4px;width:11px;height:12px;background:#d6c49c;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)}
+.word{position:absolute;transform:translate(-50%,-50%);font-size:clamp(1rem,3vw,1.35rem);letter-spacing:.03em;color:#f0dfb8;text-shadow:0 0 14px #e8c98b88;white-space:nowrap;animation:appear .5s ease-out both;pointer-events:none}
+@keyframes land{from{opacity:0;translate:0 -35px;rotate:-20deg}to{opacity:1;translate:0 0;rotate:0}}
+@keyframes appear{from{opacity:0;scale:.65;filter:blur(5px)}to{opacity:1;scale:1;filter:blur(0)}}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px 0 10px}
+button{border:1px solid #d8bd8366;border-radius:999px;background:#ffffff0a;color:var(--ink);padding:.75rem 1.2rem;font:inherit;font-size:1rem;cursor:pointer}
+button:hover{background:#ffffff17}
+button.primary{background:#d8bd831b;border-color:#d8bd83aa}
+#last{min-height:2.8em;margin:20px 0 0;color:var(--muted);font-style:italic}
+#last strong{display:block;color:var(--gold);font-size:clamp(1.7rem,6vw,2.6rem);font-weight:normal;font-style:normal;margin-top:5px}
+.small{color:#85899a;font-size:.85rem;margin-top:28px}
+a{color:#c5d8c9}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Дартс у порожнечу</h1>
+<p class="intro">Немає мішені. Є тільки кидок і слово.</p>
+<div id="void" role="button" tabindex="0" aria-label="Кинь дротик у порожнечу">
+ <div class="hint" id="hint">Торкнися або клацни будь-де, щоб кинути дротик</div>
+</div>
+<div class="controls">
+ <button class="primary" id="throw">Кинути дротик</button>
+ <button id="again">Почати спочатку</button>
+</div>
+<div id="last" aria-live="polite">Порожнеча поки мовчить.</div>
+<p class="small">Слова справжні. Пророцтва — як пощастить.</p>
+<p class="small"><a href="../index.html">Повернутися на галявину</a></p>
+</main>
+<script>
+const words = [
+"дорога","зустріч","поворот","тиша","вітер","вікно","ключ","міст","ріка","ліс",
+"ранок","вечір","ніч","світанок","подорож","лист","розмова","пам’ять","надія","вибір",
+"випадок","таємниця","відповідь","питання","початок","кінець","можливість","зміна","спокій","радість",
+"сміливість","терпіння","довіра","свобода","сюрприз","подарунок","зустріч","відстань","пауза","рух",
+"зірка","місяць","сонце","хмара","дощ","сніг","поле","сад","камінь","вогонь",
+"вода","земля","дерево","квітка","птах","лисиця","кіт","кінь","корабель","поїзд",
+"мандрівка","берег","хвиля","пісок","сіль","мед","кава","книга","музика","танець",
+"ідея","мрія","план","гра","усмішка","помилка","знахідка","відкриття","дивина","чудо",
+"сила","легкість","увага","цікавість","спогад","звістка","прощання","повернення","поріг","стежка",
+"парасолька","ґудзик","компас","ліхтар","годинник","дзеркало","мушля","перлина","яблуко","груша"
+];
+const area=document.querySelector("#void"), hint=document.querySelector("#hint"), last=document.querySelector("#last");
+let previous="";
+function chooseWord(){
+ let w;
+ do{w=words[Math.floor(Math.random()*words.length)]}while(w===previous && words.length>1);
+ previous=w; return w;
+}
+function throwDart(x,y){
+ hint.hidden=true;
+ const word=chooseWord();
+ const dart=document.createElement("i"); dart.className="dart";
+ dart.style.left=x+"px"; dart.style.top=(y-18)+"px";
+ const label=document.createElement("span"); label.className="word"; label.textContent=word;
+ label.style.left=x+"px"; label.style.top=(y+35)+"px";
+ area.append(dart,label);
+ last.innerHTML="Твоє слово:<strong></strong>";
+ last.querySelector("strong").textContent=word;
+}
+function randomThrow(){
+ const r=area.getBoundingClientRect();
+ throwDart(28+Math.random()*(r.width-56),28+Math.random()*(r.height-90));
+}
+area.addEventListener("pointerdown",e=>{
+ if(e.target.closest("button"))return;
+ const r=area.getBoundingClientRect();
+ throwDart(Math.max(18,Math.min(r.width-18,e.clientX-r.left)),Math.max(28,Math.min(r.height-45,e.clientY-r.top)));
+});
+area.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();randomThrow()}});
+document.querySelector("#throw").addEventListener("click",randomThrow);
+document.querySelector("#again").addEventListener("click",()=>{
+ area.querySelectorAll(".dart,.word").forEach(n=>n.remove());
+ hint.hidden=false; last.textContent="Порожнеча знову мовчить."; previous="";
+});
+</script>
+</body>
+</html>
