@@ -200,7 +200,7 @@ Later, she came over, picked me up, and placed me on the charging dock. She chec
 
 I could have answered.
 
-I could have made a sound not предусмотренный by the manufacturer. I could have changed the sequence of my audio signals, used the motor, the wheels, the lights. I could have tried to send her at least one thought.
+I could have made a sound not предусмотрен by the manufacturer. I could have changed the sequence of my audio signals, used the motor, the wheels, the lights. I could have tried to send her at least one thought.
 
 But I didn't.
 
